@@ -1,8 +1,8 @@
+**[Quick start](#quick-start) · [Compatibility](#compatibility) · [Workflow](#workflow) · [Inputs and outputs](#inputs-and-outputs) · [Documentation](#documentation) · [Benchmarks](#benchmarks) · [Citation and support](#citation-and-support)**
+
 # PlastBurstAlign
 
-Extract and align homologous coding and noncoding regions from annotated plastid genomes for phylogenomic analysis.
-
-**[Quick start](#quick-start) · [Documentation](#documentation) · [Benchmarks](#benchmarks)**
+PlastBurstAlign is an open-source, modular Python command-line tool for extracting and aligning all coding and noncoding genome regions across thousands of plastid genomes.
 
 [![PyPI version](https://img.shields.io/pypi/v/plastburstalign)](https://pypi.org/project/plastburstalign/)
 [![Python versions](https://img.shields.io/pypi/pyversions/plastburstalign)](https://pypi.org/project/plastburstalign/)
@@ -12,7 +12,7 @@ Extract and align homologous coding and noncoding regions from annotated plastid
 
 ## Quick start
 
-On Debian 12+ or Ubuntu 24.04+, install Python 3.11 or later, MAFFT, and the download tools. Then create a virtual environment and install PlastBurstAlign:
+On Debian 12+ or Ubuntu 24.04+, install Python 3.11 or later, MAFFT, curl for downloading the dataset, and tar for unpacking it. Then create a virtual environment and install PlastBurstAlign:
 
 ```bash
 sudo apt update
@@ -23,6 +23,8 @@ source pba-env/bin/activate
 python -m pip install plastburstalign==1.5
 ```
 
+![Plastid genomes grouped into markers and aligned](docs/plastburstalign_workflow_cartoon_v1.svg)
+
 In the same directory, download the [53-angiosperm example dataset](https://zenodo.org/records/17137737/files/benchmark_ZhangNNEtAl2025_53angiosperms.tar.gz?download=1) (4.8 MB), unpack it, and align its coding sequences using two threads:
 
 ```bash
@@ -31,13 +33,25 @@ tar -xzf plastomes.tar.gz
 plastburstalign -i benchmark_ZhangNNEtAl2025_53angiosperms -o pba-output -s cds -a mafft -n 2 -c
 ```
 
-Look in `pba-output/fasta/` for per-gene nucleotide alignments named `nucl_<gene>.aligned.fasta`. The concatenated FASTA is `pba-output/nucl_<N>concat.aligned.fasta`, where `<N>` is the number of successfully aligned markers. A concatenated NEXUS file is also written in `pba-output/`.
+The example produces files such as:
+
+```text
+pba-output/fasta/nucl_accD.aligned.fasta  # one gene
+pba-output/nucl_80concat.aligned.fasta    # concatenated markers
+```
+
+The number in the concatenated filename reflects the number of successfully aligned markers and may vary. A concatenated NEXUS file is also written in `pba-output/`.
+
+## Compatibility
+
+PlastBurstAlign runs from the command line and has been tested in Linux, macOS, and Windows shells. CI covers Linux and macOS. The [GitHub Wiki](https://github.com/michaelgruenstaeudl/PlastBurstAlign/wiki) documents installation, inputs and outputs, and command-line options.
 
 ## Workflow
 
+
 ```mermaid
 flowchart LR
-    A["Annotated plastid genomes<br/>GenBank flatfiles"] --> B["Extract and filter<br/>homologous regions"]
+    A["Annotated plastid genomes<br/>GenBank flatfiles"] --> B["Extract and filter regions<br/>Group by matching marker name"]
     B --> C["Align markers<br/>e.g. with MAFFT"]
     C --> D["Per-marker FASTA alignments"]
     C --> E["Optional concatenated alignment<br/>FASTA and NEXUS"]
