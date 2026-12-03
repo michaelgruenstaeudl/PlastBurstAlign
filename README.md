@@ -22,9 +22,6 @@ python3 -m venv pba-env
 source pba-env/bin/activate
 python -m pip install plastburstalign==1.5
 ```
-
-![Plastid genomes grouped into markers and aligned](docs/plastburstalign_workflow_cartoon_v1.svg)
-
 In the same directory, download the [53-angiosperm example dataset](https://zenodo.org/records/17137737/files/benchmark_ZhangNNEtAl2025_53angiosperms.tar.gz?download=1) (4.8 MB), unpack it, and align its coding sequences using two threads:
 
 ```bash
@@ -33,35 +30,40 @@ tar -xzf plastomes.tar.gz
 plastburstalign -i benchmark_ZhangNNEtAl2025_53angiosperms -o pba-output -s cds -a mafft -n 2 -c
 ```
 
+![Plastid genomes grouped into markers and aligned](docs/plastburstalign_workflow_cartoon.svg)
+
 The example produces files such as:
 
 ```text
-pba-output/fasta/nucl_accD.aligned.fasta  # one gene
-pba-output/nucl_80concat.aligned.fasta    # concatenated markers
+pba-output/fasta/nucl_accD.aligned.fasta  # alignment of one gene
+pba-output/nucl_80concat.aligned.fasta    # concatenated alignments of all genes
 ```
 
-The number in the concatenated filename reflects the number of successfully aligned markers and may vary. A concatenated NEXUS file is also written in `pba-output/`.
+A concatenated NEXUS file is also written in `pba-output/`.
+
+> [!TIP]
+> Use a separate output directory for each run. The number in the concatenated filename reflects the number of successfully aligned markers and may vary.
 
 ## Compatibility
 
-PlastBurstAlign runs from the command line and has been tested in Linux, macOS, and Windows shells. CI covers Linux and macOS. The [GitHub Wiki](https://github.com/michaelgruenstaeudl/PlastBurstAlign/wiki) documents installation, inputs and outputs, and command-line options.
+PlastBurstAlign runs from the command line and has been tested in Linux, macOS, and Windows shells. The [GitHub Wiki](https://github.com/michaelgruenstaeudl/PlastBurstAlign/wiki) documents installation, inputs and outputs, and command-line options.
 
 ## Workflow
 
 
 ```mermaid
 flowchart LR
-    A["Annotated plastid genomes<br/>GenBank flatfiles"] --> B["Extract and filter regions<br/>Group by matching marker name"]
+    A["Annotated plastid genomes<br/>(GenBank flatfiles)"] --> B["Extract and filter regions<br/>Group by matching marker name"]
     B --> C["Align markers<br/>e.g. with MAFFT"]
-    C --> D["Per-marker FASTA alignments"]
-    C --> E["Optional concatenated alignment<br/>FASTA and NEXUS"]
+    C --> D["Per-marker alignments (FASTA)"]
+    D --> E["Optional concatenation of alignments<br/>(FASTA and NEXUS)"]
 ```
 
 ## Inputs and outputs
 
-**Input:** An input directory containing annotated plastid genome GenBank flatfiles, one per genome, with features such as CDS or gene annotations. Files must be directly in that directory; the default extension is `.gb` (use `-f .gbk` for `.gbk`). Choose coding sequences (`cds`), introns (`int`), intergenic spacers (`igs`), or annotated RNA genes (`rna`).
+**Input:** An input directory containing the annotated plastid genomes in GenBank flatfile format, one per genome, with features such as CDS or gene annotations. Files must be directly in that directory; the default extension is `.gb` (use `-f .gbk` for `.gbk`). Choose coding sequences (`cds`), introns (`int`), intergenic spacers (`igs`), or annotated RNA genes (`rna`) for extraction.
 
-**Output:** FASTA-formatted nucleotide alignments for individual markers in the `fasta/` subdirectory. With `-c`, successful alignments are also concatenated into FASTA and NEXUS files in the output directory. CDS are aligned as translated proteins and back-translated to nucleotides.
+**Output:** FASTA-formatted nucleotide alignments for individual markers in the `fasta/` subdirectory. With `-c`, successful alignments are concatenated into a single FASTA and NEXUS file in the output directory.
 
 ## Documentation
 
@@ -72,9 +74,9 @@ flowchart LR
 
 ## Benchmarks
 
-In one workstation run, **2,585 angiosperm plastomes** (Yang et al. 2022), **coding sequences**, and **4 threads** took **2.9 minutes wall-clock time** (2 minutes 53.70 seconds). This is a single reported measurement, not a comparison with other tools; runtime depends on the system and settings.
+Example 1: On a standard workstation, the extraction and alignment of all coding sequences from **2,585 angiosperm plastomes** ([Yang et al. 2022](https://doi.org/10.3389/fpls.2022.808156)) on 4 CPU threads took **2.9 minutes wall-clock time** (2 minutes 53.70 seconds). 
 
-See the [workstation benchmark data](https://github.com/thanina-hamitouche/Paper_Plastburstalign_Figures/blob/main/input_data/DATA_Benchmarking_on_Workstation__2026_11_24.csv), [full results table](https://github.com/thanina-hamitouche/Paper_Plastburstalign_Figures/blob/main/TBL_Table1_Runtime_by_threads/table_strong_scaling.md), and [benchmarking documentation](https://github.com/michaelgruenstaeudl/PlastBurstAlign/wiki/Benchmarking). The available results do not specify the workstation hardware or all run settings.
+Example 2: On a standard workstation, extraction and alignment of all introns from **13,724 angiosperm plastomes** ([Zhang et al. 2025](https://doi.org/10.1016/j.pld.2025.05.005)) on 8 CPU threads took **4.4 minutes wall-clock time** (4 minutes 24.37 seconds).
 
 ## Citation and support
 
