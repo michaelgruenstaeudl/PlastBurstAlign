@@ -8,7 +8,7 @@ abstract: >-
   Omega (or a built-in fallback aligner) and concatenates the alignments into
   a partitioned supermatrix, within bounded memory.
 type: software
-version: 3.0.0rc1
+version: 1.5
 license: BSD-3-Clause
 repository-code: "https://github.com/michaelgruenstaeudl/PlastBurstAlign"
 url: "https://gruenstaeudl-lab.com/"
@@ -23,13 +23,15 @@ authors:
   - family-names: Hamitouche
     given-names: Thanina
     email: t_hamitouche@mail.fhsu.edu
+  - family-names: Weber
+    given-names: Arron
+    email: arronweber@ksu.edu
   - family-names: Gruenstaeudl
     given-names: Michael
     email: m_gruenstaeudl@fhsu.edu
     # TODO(maintainers): add `orcid:` and `affiliation:` for every author.
 
-# TODO(maintainers): set the release date when v3.0.0 is tagged, e.g.
-# date-released: "2026-12-31"
+# TODO(maintainers): add the release date when it is verified.
 
 # TODO(maintainers): after the first Zenodo software archive of a release
 # exists, add its DOI here. Use the *concept* DOI (it always resolves to the

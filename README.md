@@ -1,69 +1,69 @@
 # PlastBurstAlign
-PlastBurstAlign is an open-source, modular Python command-line tool for extracting and aligning all coding and noncoding genome regions across thousands of plastid genomes.
+
+Extract and align homologous coding and noncoding regions from annotated plastid genomes for phylogenomic analysis.
+
+**[Quick start](#quick-start) · [Documentation](#documentation) · [Benchmarks](#benchmarks)**
 
 [![PyPI version](https://img.shields.io/pypi/v/plastburstalign)](https://pypi.org/project/plastburstalign/)
 [![Python versions](https://img.shields.io/pypi/pyversions/plastburstalign)](https://pypi.org/project/plastburstalign/)
+[![Tests](https://github.com/michaelgruenstaeudl/PlastBurstAlign/actions/workflows/tests.yaml/badge.svg)](https://github.com/michaelgruenstaeudl/PlastBurstAlign/actions/workflows/tests.yaml)
 [![License](https://img.shields.io/github/license/michaelgruenstaeudl/PlastBurstAlign)](LICENSE)
 [![GitHub stars](https://img.shields.io/github/stars/michaelgruenstaeudl/PlastBurstAlign)](https://github.com/michaelgruenstaeudl/PlastBurstAlign)
 
----
+## Quick start
 
-### Overview
-PlastBurstAlign deconstructs complete plastomes into protein-coding sequences, tRNAs, rRNAs, introns, and intergenic spacers. It automatically standardizes gene names, reconstructs exons, filters features, handles duplicated regions, and groups homologous sequences across genomes by gene or marker name. Coding sequences are aligned via amino acid translations and noncoding markers as nucleotides using user-selected alignment software. Most importantly, PlastBurstAlign addresses the runtime and memory demands of large plastid phylogenomic datasets through task parallelization that accounts for marker alignment complexity and explicit memory management.
-
----
-
-### Features
-- Extracts coding sequences, introns, tRNAs/rRNAs, or intergenic spacers in selectable modes and groups sequences by gene or marker name.
-- Standardizes tRNA/rRNA names and deduplicates regions by name per genome, including inverted repeat copies and reverse-named intergenic spacers.
-- Filters user-excluded markers and enforces minimum sequence length and taxon representation thresholds.
-- Reconstructs cis- and trans-spliced coding sequences.
-- Confirms presence of start and stop codons among coding sequences and excludes sequences with invalid start/stop codons or translation errors.
-- Aligns coding sequences via translated amino acids and nucleotide back-translation, whereas RNA, intron, and spacer sequences are aligned as nucleotides.
-- Supports MAFFT, MUSCLE, and Clustal Omega out of the box; additional command-line aligners can be configured via YAML.
-- Writes individual and optional concatenated alignments in FASTA/NEXUS, ordering concatenated markers alphabetically or by feature order in the first genome.
-- ⭐ Runs marker alignments concurrently and allocates more threads to higher-cost alignments when supported, reducing runtime.
-- ⭐ Implements disk-backed sequence storage and a bounded task queue to limit memory use.
-- Logs progress, warnings, and failures, with extra verbose diagnostics.
-
----
-
-### Installation
-
-See the [Installation page on the GitHub Wiki](https://github.com/michaelgruenstaeudl/PlastBurstAlign/wiki/Installation) for prerequisites and installation instructions.
-
----
-
-### Quick start
-
-After installing PlastBurstAlign and MAFFT, place complete GenBank `.gb` files in an input directory and run:
+On Debian 12+ or Ubuntu 24.04+, install Python 3.11 or later, MAFFT, and the download tools. Then create a virtual environment and install PlastBurstAlign:
 
 ```bash
-plastburstalign -i Input_dataset -o Output_cds -s cds -c
+sudo apt update
+sudo apt install python3 python3-venv python3-pip mafft curl tar
+python3 --version
+python3 -m venv pba-env
+source pba-env/bin/activate
+python -m pip install plastburstalign==1.5
 ```
 
-This extracts and aligns coding sequences, then writes concatenated FASTA and NEXUS files to the output directory.
+In the same directory, download the [53-angiosperm example dataset](https://zenodo.org/records/17137737/files/benchmark_ZhangNNEtAl2025_53angiosperms.tar.gz?download=1) (4.8 MB), unpack it, and align its coding sequences using two threads:
 
----
-
-### Input and output
-
-#### Input data
-
-Place complete plastid genome GenBank flatfiles in an input directory. The default file extension is `.gb`. For example:
-
-```text
-Input_dataset/
-  genome_1.gb
-  genome_2.gb
+```bash
+curl -fL "https://zenodo.org/records/17137737/files/benchmark_ZhangNNEtAl2025_53angiosperms.tar.gz?download=1" -o plastomes.tar.gz
+tar -xzf plastomes.tar.gz
+plastburstalign -i benchmark_ZhangNNEtAl2025_53angiosperms -o pba-output -s cds -a mafft -n 2 -c
 ```
 
-#### Output files
+Look in `pba-output/fasta/` for per-gene nucleotide alignments named `nucl_<gene>.aligned.fasta`. The concatenated FASTA is `pba-output/nucl_<N>concat.aligned.fasta`, where `<N>` is the number of successfully aligned markers. A concatenated NEXUS file is also written in `pba-output/`.
 
-Use a separate output directory for each run; it and its subfolders are created automatically as needed. Unaligned nucleotide FASTAs (plus protein FASTAs and intermediate protein alignments for CDS) are written to its root. Aligned nucleotide FASTAs go in `fasta/`, with NEXUS files in `nexus/`. When concatenation is enabled, the concatenated FASTA and NEXUS files are additionally written to the output directory.
+## Workflow
 
----
+```mermaid
+flowchart LR
+    A["Annotated plastid genomes<br/>GenBank flatfiles"] --> B["Extract and filter<br/>homologous regions"]
+    B --> C["Align markers<br/>e.g. with MAFFT"]
+    C --> D["Per-marker FASTA alignments"]
+    C --> E["Optional concatenated alignment<br/>FASTA and NEXUS"]
+```
 
-### Command-line parameters
+## Inputs and outputs
 
-See the [Command-line parameters section on the GitHub Wiki](https://github.com/michaelgruenstaeudl/PlastBurstAlign/wiki/Command%E2%80%90line-parameters#command-line-parameters) for the available options and examples.
+**Input:** An input directory containing annotated plastid genome GenBank flatfiles, one per genome, with features such as CDS or gene annotations. Files must be directly in that directory; the default extension is `.gb` (use `-f .gbk` for `.gbk`). Choose coding sequences (`cds`), introns (`int`), intergenic spacers (`igs`), or annotated RNA genes (`rna`).
+
+**Output:** FASTA-formatted nucleotide alignments for individual markers in the `fasta/` subdirectory. With `-c`, successful alignments are also concatenated into FASTA and NEXUS files in the output directory. CDS are aligned as translated proteins and back-translated to nucleotides.
+
+## Documentation
+
+- [Alternative installation methods](https://github.com/michaelgruenstaeudl/PlastBurstAlign/wiki/Installation)
+- [Command-line options and examples](https://github.com/michaelgruenstaeudl/PlastBurstAlign/wiki/Command%E2%80%90line-parameters)
+- [Custom alignment software configuration](config.yaml) and [YAML configuration guidance](https://github.com/michaelgruenstaeudl/PlastBurstAlign/wiki/Command%E2%80%90line-parameters#yaml-configuration-and-help)
+- [Python API](https://github.com/michaelgruenstaeudl/PlastBurstAlign/wiki/Using-PlastBurstAlign-directly-in-Python)
+
+## Benchmarks
+
+In one workstation run, **2,585 angiosperm plastomes** (Yang et al. 2022), **coding sequences**, and **4 threads** took **2.9 minutes wall-clock time** (2 minutes 53.70 seconds). This is a single reported measurement, not a comparison with other tools; runtime depends on the system and settings.
+
+See the [workstation benchmark data](https://github.com/thanina-hamitouche/Paper_Plastburstalign_Figures/blob/main/input_data/DATA_Benchmarking_on_Workstation__2026_11_24.csv), [full results table](https://github.com/thanina-hamitouche/Paper_Plastburstalign_Figures/blob/main/TBL_Table1_Runtime_by_threads/table_strong_scaling.md), and [benchmarking documentation](https://github.com/michaelgruenstaeudl/PlastBurstAlign/wiki/Benchmarking). The available results do not specify the workstation hardware or all run settings.
+
+## Citation and support
+
+Please cite the software as: **Hamitouche, T. and Weber, A. and Gruenstaeudl, M. PlastBurstAlign, version 1.5.** See [CITATION.cff](CITATION.cff) for citation metadata.
+
+PlastBurstAlign is distributed under the [BSD 3-Clause license](LICENSE). For questions, bug reports, or feature requests, open a [GitHub issue](https://github.com/michaelgruenstaeudl/PlastBurstAlign/issues).
