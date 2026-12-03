@@ -53,10 +53,20 @@ PlastBurstAlign runs from the command line and has been tested in Linux, macOS, 
 
 ```mermaid
 flowchart LR
-    A["Annotated plastid genomes<br/>(GenBank flatfiles)"] --> B["Extract and filter regions<br/><br/>Group by matching marker name"]
-    B --> C["Align markers<br/>e.g. with MAFFT"]
-    C --> D["Per-marker alignments (FASTA)"]
-    D --> E["Optional concatenation of alignments<br/>(FASTA and NEXUS)"]
+    A["Annotated plastid genomes<br/>(GenBank flatfiles)"]
+    A --> B1["Extract from<br/>genome 1"]
+    A --> B2["Extract from<br/>genome 2"]
+    A --> B3["Extract from<br/> genome x"]
+    B1 --> C["Filter/Group markers by<br/>matching name"]
+    B2 --> C
+    B3 --> C
+    C ==> D1["Align marker 1"]
+    C ==> D2["Align marker 2"]
+    C ==> D3["Align marker y"]
+    D1 ==> E["Writing alignments<br/>(FASTA)"]
+    D2 ==> E
+    D3 ==> E
+    E --> F["Optional concatenation<br/>(FASTA and NEXUS)"]
 ```
 
 ## :file_folder: Inputs and outputs
